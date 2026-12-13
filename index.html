@@ -220,7 +220,7 @@ body{background:linear-gradient(180deg,#0a0a15 0%,#12081f 50%,#0a0a15 100%);colo
         </div>
         <div class="card-badge">100 💎</div>
       </div>
-      <div class="card">
+      <div class="card" onclick="buyPremium()">
         <div class="card-icon blue">⭐</div>
         <div class="card-body">
           <div class="card-title">Премиум бокс</div>
@@ -372,7 +372,6 @@ function go(tab){
 }
 
 function loadTop(){
-  // Заглушка — реальный топ можно передавать в URL или через бота
   const list = document.getElementById('top-list');
   list.innerHTML = '<div class="card"><div class="card-body"><div class="card-sub">Топ появится после розыгрышей</div></div></div>';
 }
@@ -412,7 +411,6 @@ function spin(){
   prize.textContent = 'Удача решает';
   btn.style.display = 'none';
 
-  // Local roll (для красивого UX). Бот пересчитает у себя.
   const roll = Math.floor(Math.random()*100)+1;
   let result;
   if(roll <= 2){
@@ -435,23 +433,25 @@ function spin(){
     if(result.shards){currentShards += result.shards; refreshUI()}
     if(result.tickets){currentTickets += result.tickets; refreshUI()}
 
-    // Send result to bot
+    // ОТПРАВКА РЕЗУЛЬТАТА БОТУ
     btn.onclick = ()=>{
       tg.sendData(JSON.stringify({action:'spin_result', roll:roll, shards:result.shards, tickets:result.tickets, type:result.type}));
-      setTimeout(()=>tg.close(), 300);
+      setTimeout(()=>tg.close(), 500);
     };
   }, 1600);
 }
 
+// === ПОКУПКА ПРЕМИУМ БОКСА (С ПРОВЕРКОЙ) ===
 function buyPremium(){
+  tg.showAlert('Кнопка нажата! Сейчас отправлю данные...'); // <-- ПРОВЕРКА
   tg.sendData(JSON.stringify({action:'buy_premium'}));
-  setTimeout(()=>tg.close(), 300);
+  setTimeout(()=>tg.close(), 1500);
 }
 
 function exchange(){
   if(currentShards < 100){toast('Нужно 100 💎'); return}
   tg.sendData(JSON.stringify({action:'exchange'}));
-  setTimeout(()=>tg.close(), 300);
+  setTimeout(()=>tg.close(), 500);
 }
 
 function closeModal(){
@@ -460,4 +460,3 @@ function closeModal(){
 </script>
 </body>
 </html>
-
