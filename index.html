@@ -2,288 +2,425 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Gift Roulette</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,system-ui,sans-serif;user-select:none}
-body{background:#0b0b13;color:#fff;min-height:100vh;overflow-x:hidden}
-.app{max-width:500px;margin:0 auto;padding:16px 16px 100px}
-.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;background:rgba(255,255,255,.03);padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.05)}
-.balance{background:linear-gradient(135deg,#2a2a3a,#1a1a2a);padding:6px 14px;border-radius:20px;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.1)}
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; user-select: none; }
+    body { background: #121429; color: #fff; min-height: 100vh; overflow-x: hidden; }
+    
+    .app { max-width: 500px; margin: 0 auto; padding: 16px 16px 100px; }
 
-.screen{display:none;animation:fadeIn .3s ease}.screen.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    /* Верхняя панель */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .balance { background: #1e213a; padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 6px; }
+    
+    .screen { display: none; animation: fadeIn 0.3s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* КЕЙСЫ */
-.cases-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.case-card{background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,rgba(0,0,0,0) 100%);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:24px 16px;text-align:center;cursor:pointer;transition:transform .2s}
-.case-card:active{transform:scale(.95)}
-.case-icon{font-size:50px;margin-bottom:12px;filter:drop-shadow(0 5px 10px rgba(0,0,0,.5))}
-.case-title{font-weight:800;font-size:15px;margin-bottom:8px}
-.case-price{background:rgba(255,255,255,.1);padding:4px 12px;border-radius:12px;font-weight:900;font-size:13px}
+    /* --- КЕЙСЫ --- */
+    .section-title { font-size: 22px; font-weight: 900; margin-bottom: 15px; }
+    
+    .daily-gift-box { background: #1a1d36; border-radius: 24px; padding: 20px; margin-bottom: 25px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+    .daily-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .gift-carousel { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .gift-carousel::-webkit-scrollbar { display: none; }
+    .gift-item { min-width: 80px; height: 100px; background: #232745; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 40px; border: 1px solid rgba(255,255,255,0.05); transition: transform 0.2s; }
+    .gift-item:active { transform: scale(0.95); }
+    .gift-item.active { border-color: #5b6ef5; box-shadow: 0 0 20px rgba(91, 110, 245, 0.3); }
+    
+    .open-free-btn { width: 100%; background: #5b6ef5; color: #fff; border: none; padding: 18px; border-radius: 18px; font-size: 17px; font-weight: 800; margin-top: 15px; cursor: pointer; transition: 0.2s; }
+    .open-free-btn:active { transform: scale(0.98); }
 
-/* АПГРЕЙДЕР (Как в RubUP) */
-.upg-container{display:flex;flex-direction:column;align-items:center;margin-bottom:20px}
-.upg-circle{width:240px;height:240px;border-radius:50%;border:20px solid #1a1a2e;background:#0f0f1a;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 50px rgba(0,0,0,0.8), 0 0 20px rgba(255,255,255,0.05);margin-bottom:20px}
-.upg-pointer{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:30px solid #ffd700;filter:drop-shadow(0 0 10px #ffd700)}
-.upg-target{font-size:40px;font-weight:900;color:#fff;text-shadow:0 0 10px rgba(255,255,255,0.5)}
-.upg-chance{font-size:24px;font-weight:900;color:#ffd700;margin-bottom:20px;background:rgba(255,215,0,0.1);padding:8px 20px;border-radius:20px}
+    .cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .case-card { background: #1a1d36; border-radius: 16px; padding: 15px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: transform 0.15s; }
+    .case-card:active { transform: scale(0.95); }
+    .case-icon { font-size: 40px; margin-bottom: 10px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+    .case-price { background: #5b6ef5; padding: 4px 8px; border-radius: 8px; font-weight: 800; font-size: 12px; display: inline-block; }
 
-.upg-controls{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:20px;width:100%}
-.upg-input-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;font-weight:700;color:#aaa}
-.upg-input-row input{background:#000;border:1px solid #333;padding:10px;border-radius:10px;color:#fff;font-size:18px;width:120px;text-align:right;font-weight:900}
-.mult-selector{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:15px}
-.mult-btn{min-width:60px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:12px;font-weight:700;color:#aaa;font-size:16px}
-.mult-btn.active{background:rgba(0,255,136,.15);border-color:#00ff88;color:#00ff88}
-.upg-btn{width:100%;background:linear-gradient(135deg,#00ff88,#00aa55);border:none;padding:18px;border-radius:16px;font-size:18px;font-weight:900;color:#000;cursor:pointer}
+    /* --- АПГРЕЙДЕР (RUBUP STYLE) --- */
+    .upg-container { display: flex; flex-direction: column; align-items: center; }
+    
+    .upg-wheel { position: relative; width: 260px; height: 260px; border-radius: 50%; background: #1a1d36; margin: 20px 0 30px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); border: 4px solid #232745; }
+    
+    /* Желтая полоса шанса */
+    .upg-ring { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
+    
+    .upg-center { width: 180px; height: 180px; border-radius: 50%; background: #0f1122; display: flex; align-items: center; justify-content: center; font-size: 60px; z-index: 2; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
+    
+    /* Стрелочка */
+    .upg-pointer { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #ffd700; z-index: 3; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); }
+    
+    /* Анимация вращения стрелки */
+    .upg-pointer-spin { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; z-index: 1; }
+    .upg-pointer-spin::after { content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #ffd700; filter: drop-shadow(0 0 10px rgba(255,215,0,0.8)); }
+    
+    .chance-text { font-size: 22px; font-weight: 900; margin-bottom: 20px; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .chance-text span { color: #ffd700; font-size: 28px; }
 
-/* РАКЕТКА */
-.rocket-container{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:20px}
-canvas{width:100%;height:250px;background:#000;border-radius:12px;margin-bottom:16px}
-.rocket-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.rocket-mult{font-size:36px;font-weight:900;font-family:monospace}
-.rocket-btn{width:100%;padding:18px;border:none;border-radius:16px;font-size:18px;font-weight:900;cursor:pointer}
-.rocket-btn.start{background:#ff0000;color:#fff}
-.rocket-btn.cashout{background:#00ff88;color:#000;animation:pulse 1s infinite}
-@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+    /* Панель управления */
+    .upg-controls { width: 100%; background: #1a1d36; border-radius: 24px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
+    
+    .items-row { display: flex; gap: 10px; margin-bottom: 15px; }
+    .item-box { flex: 1; background: #232745; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; border: 1px solid rgba(255,255,255,0.05); }
+    .item-box span { font-size: 24px; margin-bottom: 5px; }
+    .item-box div { font-size: 12px; color: #888; font-weight: 600; }
 
-.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,11,19,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-around;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
-.nav-btn{background:none;border:none;color:#555;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600}
-.nav-btn.active{color:#fff}
-.nav-btn .icon{font-size:24px}
+    .mult-selector { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; scrollbar-width: none; }
+    .mult-selector::-webkit-scrollbar { display: none; }
+    .mult-btn { min-width: 55px; background: #232745; border: 1px solid rgba(255,255,255,0.05); padding: 12px 10px; border-radius: 12px; font-weight: 800; color: #aaa; font-size: 14px; transition: 0.2s; }
+    .mult-btn.active { background: #ffd700; border-color: #ffd700; color: #000; box-shadow: 0 0 15px rgba(255,215,0,0.3); }
+    
+    .bet-input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: #0f1122; padding: 12px 16px; border-radius: 16px; }
+    .bet-input-row span { font-weight: 700; color: #888; }
+    .bet-input-row input { background: none; border: none; color: #fff; font-size: 20px; font-weight: 900; text-align: right; width: 100%; outline: none; }
+    
+    .upg-btn { width: 100%; background: #ffd700; color: #000; border: none; padding: 18px; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .upg-btn:active { transform: scale(0.98); }
+    .upg-btn:disabled { opacity: 0.5; }
+
+    /* --- РАКЕТКА --- */
+    .rocket-container { background: #1a1d36; border-radius: 24px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
+    canvas { width: 100%; height: 250px; background: #0f1122; border-radius: 16px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.05); }
+    .rocket-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .rocket-mult { font-size: 40px; font-weight: 900; font-family: monospace; color: #ffd700; }
+    .rocket-btn { width: 100%; padding: 18px; border: none; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; transition: 0.2s; }
+    .rocket-btn.start { background: #5b6ef5; color: #fff; }
+    .rocket-btn.cashout { background: #00ff88; color: #000; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+    /* --- НАВИГАЦИЯ --- */
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #121429; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); z-index: 100; max-width: 500px; margin: 0 auto; }
+    .nav-btn { background: none; border: none; color: #555; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; transition: 0.2s; }
+    .nav-btn.active { color: #fff; }
+    .nav-btn .icon { font-size: 24px; }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="top-bar">
-    <div style="font-weight:900;font-size:18px;color:#ffd700">GIFT ROULETTE</div>
-    <div class="balance">💎 <span id="my-shards">0</span></div>
-  </div>
-
-  <!-- КЕЙСЫ -->
-  <div class="screen active" id="screen-cases">
-    <div class="cases-grid">
-      <div class="case-card" onclick="buyCase(5)"><div class="case-icon">📦</div><div class="case-title">Бронза</div><div class="case-price">5 ⭐</div></div>
-      <div class="case-card" onclick="buyCase(10)"><div class="case-icon">🎁</div><div class="case-title">Серебро</div><div class="case-price">10 ⭐</div></div>
-      <div class="case-card" onclick="buyCase(25)"><div class="case-icon">🏆</div><div class="case-title">Золото</div><div class="case-price">25 ⭐</div></div>
-      <div class="case-card" onclick="buyCase(500)"><div class="case-icon">🍾</div><div class="case-title">Алмаз</div><div class="case-price">500 ⭐</div></div>
-    </div>
-  </div>
-
-  <!-- АПГРЕЙДЕР -->
-  <div class="screen" id="screen-upg">
-    <div class="upg-container">
-      <div class="upg-circle">
-        <div class="upg-target" id="upg-target">x2.0</div>
-        <div class="upg-pointer"></div>
-      </div>
-      <div class="upg-chance" id="upg-chance">Шанс: 47%</div>
-      
-      <div class="upg-controls">
-        <div class="upg-input-row">
-          <span>Сумма:</span>
-          <input type="number" id="upg-bet" value="10" min="1">
+    <div class="top-bar">
+        <div style="font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px">
+            <span style="color:#ffd700">Rub</span>UP
         </div>
-        <div class="mult-selector">
-          <button class="mult-btn" onclick="setMult(1.5)">x1.5</button>
-          <button class="mult-btn active" onclick="setMult(2.0)">x2.0</button>
-          <button class="mult-btn" onclick="setMult(3.0)">x3.0</button>
-          <button class="mult-btn" onclick="setMult(5.0)">x5.0</button>
-          <button class="mult-btn" onclick="setMult(10.0)">x10</button>
-        </div>
-        <button class="upg-btn" onclick="doUpgrade()">УЛУЧШИТЬ</button>
-      </div>
+        <div class="balance">💎 <span id="my-shards">0</span></div>
     </div>
-  </div>
 
-  <!-- РАКЕТКА -->
-  <div class="screen" id="screen-rocket">
-    <div class="rocket-container">
-      <canvas id="crashCanvas"></canvas>
-      <div class="rocket-info">
-        <div>Ставка: <span style="color:#ffd700;font-weight:900" id="rocket-bet-display">0</span> 💎</div>
-        <div class="rocket-mult" id="rocket-mult">x1.00</div>
-      </div>
-      <div style="display:flex;gap:10px">
-        <input type="number" id="rocket-bet" value="10" min="1" style="flex:1;background:#000;border:1px solid #333;padding:14px;border-radius:12px;color:#fff;font-size:16px;text-align:center;font-weight:700">
-        <button class="rocket-btn start" id="rocket-btn" onclick="toggleRocket()">Запустить</button>
-      </div>
+    <!-- КЕЙСЫ -->
+    <div class="screen active" id="screen-cases">
+        <div class="daily-gift-box">
+            <div class="daily-title">🎁 Подарок дня</div>
+            <div class="gift-carousel">
+                <div class="gift-item">🧸</div>
+                <div class="gift-item active">🌹</div>
+                <div class="gift-item">🚀</div>
+                <div class="gift-item">💝</div>
+                <div class="gift-item">🍾</div>
+            </div>
+            <button class="open-free-btn" onclick="buyCase(5)">Открыть бесплатно</button>
+        </div>
+
+        <div class="section-title">Кейсы</div>
+        <div class="cases-grid">
+            <div class="case-card" onclick="buyCase(5)">
+                <div class="case-icon">📦</div>
+                <div class="case-price">5 ⭐</div>
+            </div>
+            <div class="case-card" onclick="buyCase(10)">
+                <div class="case-icon">🎁</div>
+                <div class="case-price">10 ⭐</div>
+            </div>
+            <div class="case-card" onclick="buyCase(25)">
+                <div class="case-icon">🏆</div>
+                <div class="case-price">25 ⭐</div>
+            </div>
+            <div class="case-card" onclick="buyCase(500)">
+                <div class="case-icon">🍾</div>
+                <div class="case-price">500 ⭐</div>
+            </div>
+        </div>
     </div>
-  </div>
+
+    <!-- АПГРЕЙДЕР -->
+    <div class="screen" id="screen-upg">
+        <div class="upg-container">
+            <!-- Колесо -->
+            <div class="upg-wheel">
+                <div class="upg-ring" id="upg-ring"></div>
+                <div class="upg-pointer-spin" id="upg-spin" style="transform: rotate(0deg); transition: none;"></div>
+                <div class="upg-center" id="upg-item">🌹</div>
+                <div class="upg-pointer"></div>
+            </div>
+            
+            <div class="chance-text">Шанс улучшения <span id="upg-chance">50%</span></div>
+
+            <!-- Панель управления -->
+            <div class="upg-controls">
+                <div class="items-row">
+                    <div class="item-box">
+                        <span>🌹</span>
+                        <div>Ваш скин</div>
+                    </div>
+                    <div style="display:flex;align-items:center;color:#555">➔</div>
+                    <div class="item-box">
+                        <span id="upg-target-item">🧸</span>
+                        <div>Хочу получить</div>
+                    </div>
+                </div>
+
+                <div class="mult-selector">
+                    <button class="mult-btn" onclick="setMult(1.5, this)">x1.5</button>
+                    <button class="mult-btn active" onclick="setMult(2.0, this)">x2.0</button>
+                    <button class="mult-btn" onclick="setMult(3.0, this)">x3.0</button>
+                    <button class="mult-btn" onclick="setMult(5.0, this)">x5.0</button>
+                    <button class="mult-btn" onclick="setMult(10.0, this)">x10</button>
+                </div>
+
+                <div class="bet-input-row">
+                    <span>Сумма:</span>
+                    <input type="number" id="upg-bet" value="10" min="1">
+                </div>
+
+                <button class="upg-btn" id="upg-btn" onclick="doUpgrade()">
+                    <span>Улучшить</span>
+                    <span>🔥</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- РАКЕТКА -->
+    <div class="screen" id="screen-rocket">
+        <div class="rocket-container">
+            <canvas id="crashCanvas"></canvas>
+            <div class="rocket-info">
+                <div>Ставка: <span style="color:#ffd700;font-weight:900" id="rocket-bet-display">0</span> 💎</div>
+                <div class="rocket-mult" id="rocket-mult">x1.00</div>
+            </div>
+            <div style="display:flex;gap:10px; margin-bottom:15px">
+                <input type="number" id="rocket-bet" value="10" min="1" style="flex:1;background:#0f1122;border:1px solid rgba(255,255,255,0.05);padding:16px;border-radius:16px;color:#fff;font-size:18px;text-align:center;font-weight:800; outline:none">
+            </div>
+            <button class="rocket-btn start" id="rocket-btn" onclick="toggleRocket()">Запустить</button>
+        </div>
+    </div>
 </div>
 
 <div class="nav">
-  <button class="nav-btn active" onclick="go('cases', this)"><span class="icon">📦</span>Кейсы</button>
-  <button class="nav-btn" onclick="go('upg', this)"><span class="icon">📈</span>Апгрейд</button>
-  <button class="nav-btn" onclick="go('rocket', this)"><span class="icon">🚀</span>Ракетка</button>
+    <button class="nav-btn active" onclick="go('cases', this)"><span class="icon">📦</span>Кейсы</button>
+    <button class="nav-btn" onclick="go('upg', this)"><span class="icon">📈</span>Апгрейд</button>
+    <button class="nav-btn" onclick="go('rocket', this)"><span class="icon">🚀</span>Ракетка</button>
 </div>
 
 <script>
-const tg = window.Telegram.WebApp;
-tg.ready(); tg.expand(); tg.setHeaderColor('#0b0b13');
+    const tg = window.Telegram.WebApp;
+    tg.ready(); tg.expand(); tg.setHeaderColor('#121429');
 
-const p = new URLSearchParams(window.location.search);
-let shards = parseInt(p.get('shards') || '0');
-let invoiceLinks = JSON.parse(decodeURIComponent(p.get('links') || '{}'));
-document.getElementById('my-shards').textContent = shards;
-
-function go(tab, btn) {
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById('screen-'+tab).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  tg.HapticFeedback.selectionChanged();
-}
-
-// --- ОПЛАТА НАПРЯМУЮ НА САЙТЕ ---
-function buyCase(id) {
-  const link = invoiceLinks[id];
-  if(!link) return tg.showAlert("Ошибка: бот не создал ссылку на оплату. Напиши /start в чат.");
-  
-  tg.HapticFeedback.impactOccurred('medium');
-  tg.openInvoice(link, (status) => {
-    if(status === 'paid') {
-      tg.showAlert("✅ Оплата успешна! Проверь чат с ботом, там твой приз.");
-    } else if (status === 'cancelled') {
-      tg.showAlert("❌ Оплата отменена.");
-    } else {
-      tg.showAlert("Ошибка при оплате.");
-    }
-  });
-}
-
-// --- АПГРЕЙДЕР ---
-let upgMult = 2.0;
-function setMult(m) {
-  upgMult = m;
-  document.getElementById('upg-target').textContent = 'x' + m.toFixed(1);
-  const chance = Math.floor((1/m)*95);
-  document.getElementById('upg-chance').textContent = 'Шанс: ' + chance + '%';
-  document.querySelectorAll('.mult-btn').forEach(b=>b.classList.remove('active'));
-  event.target.classList.add('active');
-  tg.HapticFeedback.selectionChanged();
-}
-
-function doUpgrade() {
-  const bet = parseInt(document.getElementById('upg-bet').value);
-  if (bet > shards || bet < 1) return tg.showAlert("Недостаточно осколков!");
-  
-  shards -= bet;
-  document.getElementById('my-shards').textContent = shards;
-  
-  const chance = (1 / upgMult) * 95;
-  const win = Math.random() * 100 <= chance;
-  
-  // Анимация круга
-  const circle = document.querySelector('.upg-circle');
-  circle.style.transform = 'scale(1.1)';
-  setTimeout(() => circle.style.transform = 'scale(1)', 300);
-
-  tg.sendData(JSON.stringify({action: "upgrade", shards: bet, mult: upgMult, win: win}));
-  
-  setTimeout(() => {
-    if(win) {
-      shards += Math.floor(bet * upgMult);
-      document.getElementById('my-shards').textContent = shards;
-      tg.HapticFeedback.notificationOccurred('success');
-      tg.showAlert(`🔥 УСПЕХ! Ты получил ${Math.floor(bet * upgMult)} 💎`);
-    } else {
-      tg.HapticFeedback.notificationOccurred('error');
-      tg.showAlert("💀 ПРОВАЛ! Ты потерял осколки.");
-    }
-  }, 1000);
-}
-
-// --- РАКЕТКА ---
-const canvas = document.getElementById('crashCanvas');
-const ctx = canvas.getContext('2d');
-canvas.width = canvas.offsetWidth;
-canvas.height = canvas.offsetHeight;
-
-let isFlying = false;
-let rocketMult = 1.0;
-let crashPoint = 0;
-let rocketTimer;
-let currentBet = 0;
-let rocketPoints = [];
-
-function drawGraph(mult) {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-  for(let i=1; i<5; i++) {
-    ctx.beginPath(); ctx.moveTo(0, canvas.height/5*i); ctx.lineTo(canvas.width, canvas.height/5*i); ctx.stroke();
-  }
-  if(rocketPoints.length > 1) {
-    ctx.beginPath();
-    ctx.strokeStyle = isFlying ? '#00ff88' : '#ff0000';
-    ctx.lineWidth = 4;
-    for(let i=0; i<rocketPoints.length; i++) {
-      let x = rocketPoints[i].x * canvas.width;
-      let y = canvas.height - (rocketPoints[i].y * canvas.height * 0.8);
-      if(i===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    let last = rocketPoints[rocketPoints.length-1];
-    let lx = last.x * canvas.width;
-    let ly = canvas.height - (last.y * canvas.height * 0.8);
-    ctx.font = "30px Arial";
-    ctx.fillText(isFlying ? "🚀" : "💥", lx-15, ly-10);
-  }
-}
-
-function toggleRocket() {
-  const btn = document.getElementById('rocket-btn');
-  const inp = document.getElementById('rocket-bet');
-  
-  if(!isFlying) {
-    currentBet = parseInt(inp.value);
-    if(currentBet > shards || currentBet < 1) return tg.showAlert("Недостаточно осколков!");
-    shards -= currentBet;
+    const p = new URLSearchParams(window.location.search);
+    let shards = parseInt(p.get('shards') || '0');
+    let invoiceLinks = JSON.parse(decodeURIComponent(p.get('links') || '{}'));
     document.getElementById('my-shards').textContent = shards;
-    
-    isFlying = true;
-    rocketMult = 1.0;
-    rocketPoints = [{x:0, y:0.05}];
-    crashPoint = 1.0 + Math.random() * 5.0;
-    
-    btn.textContent = "ЗАБРАТЬ";
-    btn.className = "rocket-btn cashout";
-    inp.disabled = true;
-    
-    let time = 0;
-    rocketTimer = setInterval(() => {
-      time += 0.1;
-      rocketMult = Math.pow(1.07, time);
-      document.getElementById('rocket-mult').textContent = 'x' + rocketMult.toFixed(2);
-      
-      let x = Math.min(time / 20, 0.95);
-      let y = Math.min((rocketMult - 1) / 5, 0.95);
-      rocketPoints.push({x:x, y:y});
-      drawGraph(rocketMult);
-      
-      if(rocketMult >= crashPoint) {
-        clearInterval(rocketTimer);
-        isFlying = false;
-        btn.textContent = "Запустить";
-        btn.className = "rocket-btn start";
-        inp.disabled = false;
-        tg.HapticFeedback.notificationOccurred('error');
-        tg.sendData(JSON.stringify({action: "rocket", bet: currentBet, mult: rocketMult, win: false}));
-      }
-    }, 100);
-  } else {
-    clearInterval(rocketTimer);
-    isFlying = false;
-    btn.textContent = "Запустить";
-    btn.className = "rocket-btn start";
-    inp.disabled = false;
-    shards += Math.floor(currentBet * rocketMult);
-    document.getElementById('my-shards').textContent = shards;
-    tg.HapticFeedback.notificationOccurred('success');
-    tg.sendData(JSON.stringify({action: "rocket", bet: currentBet, mult: rocketMult, win: true}));
-  }
-}
+
+    function go(tab, btn) {
+        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+        document.getElementById('screen-'+tab).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        tg.HapticFeedback.selectionChanged();
+    }
+
+    // --- ОПЛАТА ---
+    function buyCase(id) {
+        const link = invoiceLinks[id];
+        if(!link) return tg.showAlert("Ошибка: бот не создал ссылку. Напиши /start в чат.");
+        
+        tg.HapticFeedback.impactOccurred('medium');
+        tg.openInvoice(link, (status) => {
+            if(status === 'paid') tg.showAlert("✅ Оплата успешна! Проверь чат с ботом.");
+            else if(status === 'cancelled') tg.showAlert("❌ Оплата отменена.");
+        });
+    }
+
+    // --- АПГРЕЙДЕР (С АНИМАЦИЕЙ) ---
+    let upgMult = 2.0;
+    let isUpgrading = false;
+    const targetItems = ['🧸', '🚀', '💝', '🍾', '🏆'];
+
+    function setMult(m, btn) {
+        if(isUpgrading) return;
+        upgMult = m;
+        const chance = (1 / m) * 95; // Шанс (макс 95%)
+        document.getElementById('upg-chance').textContent = Math.floor(chance) + '%';
+        
+        // Рисуем желтую полосу
+        const ring = document.getElementById('upg-ring');
+        const degrees = (chance / 100) * 360;
+        ring.style.background = `conic-gradient(from 0deg, #ffd700 0deg, #ffd700 ${degrees}deg, transparent ${degrees}deg)`;
+        
+        document.querySelectorAll('.mult-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        tg.HapticFeedback.selectionChanged();
+    }
+
+    // Инициализация первого множителя
+    setMult(2.0, document.querySelectorAll('.mult-btn')[1]);
+
+    function doUpgrade() {
+        if(isUpgrading) return;
+        const bet = parseInt(document.getElementById('upg-bet').value);
+        if (bet > shards || bet < 1) return tg.showAlert("Недостаточно осколков!");
+        
+        isUpgrading = true;
+        document.getElementById('upg-btn').disabled = true;
+        shards -= bet;
+        document.getElementById('my-shards').textContent = shards;
+        
+        const chance = (1 / upgMult) * 95;
+        const win = Math.random() * 100 <= chance;
+        
+        // Меняем предмет, на который апгрейдим
+        const newItem = targetItems[Math.floor(Math.random() * targetItems.length)];
+        document.getElementById('upg-target-item').textContent = newItem;
+
+        // Логика вращения стрелочки
+        const spinEl = document.getElementById('upg-spin');
+        spinEl.style.transition = 'none';
+        spinEl.style.transform = 'rotate(0deg)';
+        
+        // Вычисляем, куда должна упасть стрелка
+        // Если выигрыш - падает в желтую зону (от 0 до chance% от 360)
+        // Если проигрыш - падает в серую (от chance% до 360)
+        let targetAngle = 0;
+        if (win) {
+            targetAngle = Math.random() * ((chance / 100) * 360);
+        } else {
+            targetAngle = ((chance / 100) * 360) + Math.random() * (360 - ((chance / 100) * 360));
+        }
+        
+        // Добавляем 5 полных оборотов (5 * 360) для эффекта
+        const totalRotation = (360 * 5) + targetAngle;
+
+        setTimeout(() => {
+            spinEl.style.transition = 'transform 4s cubic-bezier(0.1, 0.7, 0.1, 1)';
+            spinEl.style.transform = `rotate(${totalRotation}deg)`;
+            tg.HapticFeedback.impactOccurred('heavy');
+        }, 50);
+
+        tg.sendData(JSON.stringify({action: "upgrade", shards: bet, mult: upgMult, win: win}));
+        
+        // Ждем окончания анимации (4 сек)
+        setTimeout(() => {
+            isUpgrading = false;
+            document.getElementById('upg-btn').disabled = false;
+            
+            if(win) {
+                shards += Math.floor(bet * upgMult);
+                document.getElementById('my-shards').textContent = shards;
+                tg.HapticFeedback.notificationOccurred('success');
+                document.getElementById('upg-item').textContent = newItem;
+                tg.showAlert(`🔥 УСПЕХ! Ты получил ${Math.floor(bet * upgMult)} 💎`);
+            } else {
+                tg.HapticFeedback.notificationOccurred('error');
+                tg.showAlert("💀 ПРОВАЛ! Ты потерял осколки.");
+            }
+            
+            // Сброс стрелки в исходное
+            setTimeout(() => {
+                spinEl.style.transition = 'none';
+                spinEl.style.transform = 'rotate(0deg)';
+            }, 1000);
+
+        }, 4100);
+    }
+
+    // --- РАКЕТКА (Осталась без изменений) ---
+    const canvas = document.getElementById('crashCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+
+    let isFlying = false;
+    let rocketMult = 1.0;
+    let crashPoint = 0;
+    let rocketTimer;
+    let currentBet = 0;
+    let rocketPoints = [];
+
+    function drawGraph(mult) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        for(let i=1; i<5; i++) {
+            ctx.beginPath(); ctx.moveTo(0, canvas.height/5*i); ctx.lineTo(canvas.width, canvas.height/5*i); ctx.stroke();
+        }
+        if(rocketPoints.length > 1) {
+            ctx.beginPath();
+            ctx.strokeStyle = isFlying ? '#ffd700' : '#ff0000';
+            ctx.lineWidth = 4;
+            for(let i=0; i<rocketPoints.length; i++) {
+                let x = rocketPoints[i].x * canvas.width;
+                let y = canvas.height - (rocketPoints[i].y * canvas.height * 0.8);
+                if(i===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            let last = rocketPoints[rocketPoints.length-1];
+            let lx = last.x * canvas.width;
+            let ly = canvas.height - (last.y * canvas.height * 0.8);
+            ctx.font = "30px Arial";
+            ctx.fillText(isFlying ? "🚀" : "💥", lx-15, ly-10);
+        }
+    }
+
+    function toggleRocket() {
+        const btn = document.getElementById('rocket-btn');
+        const inp = document.getElementById('rocket-bet');
+        
+        if(!isFlying) {
+            currentBet = parseInt(inp.value);
+            if(currentBet > shards || currentBet < 1) return tg.showAlert("Недостаточно осколков!");
+            shards -= currentBet;
+            document.getElementById('my-shards').textContent = shards;
+            
+            isFlying = true;
+            rocketMult = 1.0;
+            rocketPoints = [{x:0, y:0.05}];
+            crashPoint = 1.0 + Math.random() * 5.0;
+            
+            btn.textContent = "ЗАБРАТЬ";
+            btn.className = "rocket-btn cashout";
+            inp.disabled = true;
+            
+            let time = 0;
+            rocketTimer = setInterval(() => {
+                time += 0.1;
+                rocketMult = Math.pow(1.07, time);
+                document.getElementById('rocket-mult').textContent = 'x' + rocketMult.toFixed(2);
+                
+                let x = Math.min(time / 20, 0.95);
+                let y = Math.min((rocketMult - 1) / 5, 0.95);
+                rocketPoints.push({x:x, y:y});
+                drawGraph(rocketMult);
+                
+                if(rocketMult >= crashPoint) {
+                    clearInterval(rocketTimer);
+                    isFlying = false;
+                    btn.textContent = "Запустить";
+                    btn.className = "rocket-btn start";
+                    inp.disabled = false;
+                    tg.HapticFeedback.notificationOccurred('error');
+                    tg.sendData(JSON.stringify({action: "rocket", bet: currentBet, mult: rocketMult, win: false}));
+                }
+            }, 100);
+        } else {
+            clearInterval(rocketTimer);
+            isFlying = false;
+            btn.textContent = "Запустить";
+            btn.className = "rocket-btn start";
+            inp.disabled = false;
+            shards += Math.floor(currentBet * rocketMult);
+            document.getElementById('my-shards').textContent = shards;
+            tg.HapticFeedback.notificationOccurred('success');
+            tg.sendData(JSON.stringify({action: "rocket", bet: currentBet, mult: rocketMult, win: true}));
+        }
+    }
 </script>
 </body>
 </html>
