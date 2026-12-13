@@ -11,7 +11,6 @@
     
     .app { max-width: 500px; margin: 0 auto; padding: 16px 16px 100px; }
 
-    /* Верхняя панель */
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
     .balance { background: #1e213a; padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 6px; }
     
@@ -19,7 +18,6 @@
     .screen.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* --- КЕЙСЫ --- */
     .section-title { font-size: 22px; font-weight: 900; margin-bottom: 15px; }
     
     .daily-gift-box { background: #1a1d36; border-radius: 24px; padding: 20px; margin-bottom: 25px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
@@ -39,27 +37,24 @@
     .case-icon { font-size: 40px; margin-bottom: 10px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
     .case-price { background: #5b6ef5; padding: 4px 8px; border-radius: 8px; font-weight: 800; font-size: 12px; display: inline-block; }
 
-    /* --- АПГРЕЙДЕР (RUBUP STYLE) --- */
+    /* --- АПГРЕЙДЕР --- */
     .upg-container { display: flex; flex-direction: column; align-items: center; }
     
     .upg-wheel { position: relative; width: 260px; height: 260px; border-radius: 50%; background: #1a1d36; margin: 20px 0 30px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); border: 4px solid #232745; }
     
-    /* Желтая полоса шанса */
+    /* Желтая полоса шанса (начинается снизу, от стрелки) */
     .upg-ring { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
     
     .upg-center { width: 180px; height: 180px; border-radius: 50%; background: #0f1122; display: flex; align-items: center; justify-content: center; font-size: 60px; z-index: 2; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
     
-    /* Стрелочка */
     .upg-pointer { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #ffd700; z-index: 3; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); }
     
-    /* Анимация вращения стрелки */
     .upg-pointer-spin { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; z-index: 1; }
     .upg-pointer-spin::after { content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #ffd700; filter: drop-shadow(0 0 10px rgba(255,215,0,0.8)); }
     
     .chance-text { font-size: 22px; font-weight: 900; margin-bottom: 20px; color: #fff; display: flex; align-items: center; gap: 10px; }
     .chance-text span { color: #ffd700; font-size: 28px; }
 
-    /* Панель управления */
     .upg-controls { width: 100%; background: #1a1d36; border-radius: 24px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
     
     .items-row { display: flex; gap: 10px; margin-bottom: 15px; }
@@ -90,7 +85,6 @@
     .rocket-btn.cashout { background: #00ff88; color: #000; animation: pulse 1s infinite; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
 
-    /* --- НАВИГАЦИЯ --- */
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #121429; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); z-index: 100; max-width: 500px; margin: 0 auto; }
     .nav-btn { background: none; border: none; color: #555; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; transition: 0.2s; }
     .nav-btn.active { color: #fff; }
@@ -106,7 +100,6 @@
         <div class="balance">💎 <span id="my-shards">0</span></div>
     </div>
 
-    <!-- КЕЙСЫ -->
     <div class="screen active" id="screen-cases">
         <div class="daily-gift-box">
             <div class="daily-title">🎁 Подарок дня</div>
@@ -122,29 +115,15 @@
 
         <div class="section-title">Кейсы</div>
         <div class="cases-grid">
-            <div class="case-card" onclick="buyCase(5)">
-                <div class="case-icon">📦</div>
-                <div class="case-price">5 ⭐</div>
-            </div>
-            <div class="case-card" onclick="buyCase(10)">
-                <div class="case-icon">🎁</div>
-                <div class="case-price">10 ⭐</div>
-            </div>
-            <div class="case-card" onclick="buyCase(25)">
-                <div class="case-icon">🏆</div>
-                <div class="case-price">25 ⭐</div>
-            </div>
-            <div class="case-card" onclick="buyCase(500)">
-                <div class="case-icon">🍾</div>
-                <div class="case-price">500 ⭐</div>
-            </div>
+            <div class="case-card" onclick="buyCase(5)"><div class="case-icon">📦</div><div class="case-price">5 ⭐</div></div>
+            <div class="case-card" onclick="buyCase(10)"><div class="case-icon">🎁</div><div class="case-price">10 ⭐</div></div>
+            <div class="case-card" onclick="buyCase(25)"><div class="case-icon">🏆</div><div class="case-price">25 ⭐</div></div>
+            <div class="case-card" onclick="buyCase(500)"><div class="case-icon">🍾</div><div class="case-price">500 ⭐</div></div>
         </div>
     </div>
 
-    <!-- АПГРЕЙДЕР -->
     <div class="screen" id="screen-upg">
         <div class="upg-container">
-            <!-- Колесо -->
             <div class="upg-wheel">
                 <div class="upg-ring" id="upg-ring"></div>
                 <div class="upg-pointer-spin" id="upg-spin" style="transform: rotate(0deg); transition: none;"></div>
@@ -154,18 +133,11 @@
             
             <div class="chance-text">Шанс улучшения <span id="upg-chance">50%</span></div>
 
-            <!-- Панель управления -->
             <div class="upg-controls">
                 <div class="items-row">
-                    <div class="item-box">
-                        <span>🌹</span>
-                        <div>Ваш скин</div>
-                    </div>
+                    <div class="item-box"><span>🌹</span><div>Ваш скин</div></div>
                     <div style="display:flex;align-items:center;color:#555">➔</div>
-                    <div class="item-box">
-                        <span id="upg-target-item">🧸</span>
-                        <div>Хочу получить</div>
-                    </div>
+                    <div class="item-box"><span id="upg-target-item">🧸</span><div>Хочу получить</div></div>
                 </div>
 
                 <div class="mult-selector">
@@ -189,7 +161,6 @@
         </div>
     </div>
 
-    <!-- РАКЕТКА -->
     <div class="screen" id="screen-rocket">
         <div class="rocket-container">
             <canvas id="crashCanvas"></canvas>
@@ -228,11 +199,9 @@
         tg.HapticFeedback.selectionChanged();
     }
 
-    // --- ОПЛАТА ---
     function buyCase(id) {
         const link = invoiceLinks[id];
         if(!link) return tg.showAlert("Ошибка: бот не создал ссылку. Напиши /start в чат.");
-        
         tg.HapticFeedback.impactOccurred('medium');
         tg.openInvoice(link, (status) => {
             if(status === 'paid') tg.showAlert("✅ Оплата успешна! Проверь чат с ботом.");
@@ -240,7 +209,7 @@
         });
     }
 
-    // --- АПГРЕЙДЕР (С АНИМАЦИЕЙ) ---
+    // --- АПГРЕЙДЕР (ИСПРАВЛЕНА ЛОГИКА) ---
     let upgMult = 2.0;
     let isUpgrading = false;
     const targetItems = ['🧸', '🚀', '💝', '🍾', '🏆'];
@@ -248,20 +217,19 @@
     function setMult(m, btn) {
         if(isUpgrading) return;
         upgMult = m;
-        const chance = (1 / m) * 95; // Шанс (макс 95%)
+        const chance = (1 / m) * 95; 
         document.getElementById('upg-chance').textContent = Math.floor(chance) + '%';
         
-        // Рисуем желтую полосу
+        // Рисуем желтую полосу от 180 градусов (снизу, где стрелка)
         const ring = document.getElementById('upg-ring');
         const degrees = (chance / 100) * 360;
-        ring.style.background = `conic-gradient(from 0deg, #ffd700 0deg, #ffd700 ${degrees}deg, transparent ${degrees}deg)`;
+        ring.style.background = `conic-gradient(from 180deg, #ffd700 0deg, #ffd700 ${degrees}deg, #1a1d36 ${degrees}deg)`;
         
         document.querySelectorAll('.mult-btn').forEach(b=>b.classList.remove('active'));
         btn.classList.add('active');
         tg.HapticFeedback.selectionChanged();
     }
 
-    // Инициализация первого множителя
     setMult(2.0, document.querySelectorAll('.mult-btn')[1]);
 
     function doUpgrade() {
@@ -275,28 +243,26 @@
         document.getElementById('my-shards').textContent = shards;
         
         const chance = (1 / upgMult) * 95;
+        const degrees = (chance / 100) * 360; // Сколько градусов занимает желтая зона
         const win = Math.random() * 100 <= chance;
         
-        // Меняем предмет, на который апгрейдим
         const newItem = targetItems[Math.floor(Math.random() * targetItems.length)];
         document.getElementById('upg-target-item').textContent = newItem;
 
-        // Логика вращения стрелочки
         const spinEl = document.getElementById('upg-spin');
         spinEl.style.transition = 'none';
         spinEl.style.transform = 'rotate(0deg)';
         
-        // Вычисляем, куда должна упасть стрелка
-        // Если выигрыш - падает в желтую зону (от 0 до chance% от 360)
-        // Если проигрыш - падает в серую (от chance% до 360)
         let targetAngle = 0;
         if (win) {
-            targetAngle = Math.random() * ((chance / 100) * 360);
+            // Если выигрыш - стрелка падает СТРОГО в желтую зону (от 0 до degrees)
+            targetAngle = Math.random() * degrees;
         } else {
-            targetAngle = ((chance / 100) * 360) + Math.random() * (360 - ((chance / 100) * 360));
+            // Если проигрыш - стрелка падает в серую зону (от degrees до 360)
+            targetAngle = degrees + (Math.random() * (360 - degrees));
         }
         
-        // Добавляем 5 полных оборотов (5 * 360) для эффекта
+        // 5 полных оборотов + нужный угол
         const totalRotation = (360 * 5) + targetAngle;
 
         setTimeout(() => {
@@ -307,7 +273,6 @@
 
         tg.sendData(JSON.stringify({action: "upgrade", shards: bet, mult: upgMult, win: win}));
         
-        // Ждем окончания анимации (4 сек)
         setTimeout(() => {
             isUpgrading = false;
             document.getElementById('upg-btn').disabled = false;
@@ -323,7 +288,6 @@
                 tg.showAlert("💀 ПРОВАЛ! Ты потерял осколки.");
             }
             
-            // Сброс стрелки в исходное
             setTimeout(() => {
                 spinEl.style.transition = 'none';
                 spinEl.style.transform = 'rotate(0deg)';
@@ -332,7 +296,7 @@
         }, 4100);
     }
 
-    // --- РАКЕТКА (Осталась без изменений) ---
+    // --- РАКЕТКА ---
     const canvas = document.getElementById('crashCanvas');
     const ctx = canvas.getContext('2d');
     canvas.width = canvas.offsetWidth;
