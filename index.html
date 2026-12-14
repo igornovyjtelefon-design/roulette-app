@@ -72,6 +72,16 @@
     .nav-btn { background: none; border: none; color: #555; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
     .nav-btn.active { color: #fff; }
     .nav-btn .icon { font-size: 24px; }
+
+    /* МОДАЛКА КЕЙСА */
+    .case-modal { position: fixed; inset: 0; background: rgba(10, 12, 26, 0.95); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    .case-modal.active { display: flex; }
+    .case-strip-wrap { width: 100%; max-width: 460px; height: 120px; background: #1a1d36; border-radius: 16px; overflow: hidden; position: relative; border: 2px solid #ffd700; margin-bottom: 24px; }
+    .case-strip-wrap::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background: #ffd700; transform: translateX(-50%); z-index: 10; box-shadow: 0 0 12px #ffd700; }
+    .case-strip { display: flex; height: 100%; align-items: center; transition: transform 4s cubic-bezier(0.15, 0.85, 0.15, 1); }
+    .case-strip-item { min-width: 90px; height: 90px; margin: 0 5px; background: #232745; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 38px; border: 1px solid rgba(255,255,255,0.08); }
+    .case-result { font-size: 24px; font-weight: 900; text-align: center; margin-bottom: 20px; color: #ffd700; }
+    .case-modal-btn { background: #5b6ef5; color: #fff; border: none; padding: 16px 40px; border-radius: 16px; font-size: 18px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -91,15 +101,15 @@
                 <div class="gift-item">💝</div>
                 <div class="gift-item">🍾</div>
             </div>
-            <button class="open-free-btn" onclick="buyCase(5)">Открыть бесплатно</button>
+            <button class="open-free-btn" onclick="startCase(5)">Открыть бесплатно</button>
         </div>
 
         <div class="section-title">Кейсы</div>
         <div class="cases-grid">
-            <div class="case-card" onclick="buyCase(5)"><div class="case-icon">📦</div><div class="case-price">5 ⭐</div></div>
-            <div class="case-card" onclick="buyCase(10)"><div class="case-icon">🎁</div><div class="case-price">10 ⭐</div></div>
-            <div class="case-card" onclick="buyCase(25)"><div class="case-icon">🏆</div><div class="case-price">25 ⭐</div></div>
-            <div class="case-card" onclick="buyCase(500)"><div class="case-icon">🍾</div><div class="case-price">500 ⭐</div></div>
+            <div class="case-card" onclick="startCase(5)"><div class="case-icon">📦</div><div class="case-price">5 ⭐</div></div>
+            <div class="case-card" onclick="startCase(10)"><div class="case-icon">🎁</div><div class="case-price">10 ⭐</div></div>
+            <div class="case-card" onclick="startCase(25)"><div class="case-icon">🏆</div><div class="case-price">25 ⭐</div></div>
+            <div class="case-card" onclick="startCase(500)"><div class="case-icon">🍾</div><div class="case-price">500 ⭐</div></div>
         </div>
     </div>
 
@@ -117,7 +127,7 @@
                 <div class="items-row">
                     <div class="item-box"><span>🌹</span><div>Ваш скин</div></div>
                     <div style="display:flex;align-items:center;color:#555">➔</div>
-                    <div class="item-box"><span id="upg-target-item">🧸</div><div>Хочу получить</div></div>
+                    <div class="item-box"><span id="upg-target-item">🧸</span><div>Хочу получить</div></div>
                 </div>
 
                 <div class="mult-selector">
@@ -164,6 +174,15 @@
     <button class="nav-btn" onclick="go('rocket', this)"><span class="icon">🚀</span>Ракетка</button>
 </div>
 
+<!-- МОДАЛКА ОТКРЫТИЯ КЕЙСА -->
+<div class="case-modal" id="caseModal">
+    <div class="case-strip-wrap">
+        <div class="case-strip" id="caseStrip"></div>
+    </div>
+    <div class="case-result" id="caseResult">Крутим...</div>
+    <button class="case-modal-btn" id="caseModalBtn" style="display:none" onclick="claimCase()">Забрать</button>
+</div>
+
 <script>
     const tg = window.Telegram.WebApp;
     tg.ready(); tg.expand(); tg.setHeaderColor('#121429');
@@ -174,7 +193,6 @@
     const IS_ADMIN = p.get('adm') === '1';
     document.getElementById('my-shards').textContent = shards;
 
-    // Если админ - показываем что кейсы бесплатные
     if (IS_ADMIN) {
         document.querySelectorAll('.case-price').forEach(el => {
             el.textContent = 'БЕСПЛАТНО';
@@ -191,23 +209,99 @@
         tg.HapticFeedback.selectionChanged();
     }
 
-    function buyCase(id) {
-        tg.HapticFeedback.impactOccurred('medium');
-        
-        // АДМИН — без оплаты
-        if (IS_ADMIN) {
-            tg.sendData(JSON.stringify({action: "admin_buy", case_id: id}));
-            tg.close();
+    // === АНИМАЦИЯ КЕЙСА ===
+    let pendingCase = null;
+
+    function startCase(id) {
+        if (!IS_ADMIN) {
+            // Для обычных игроков - оплата
+            const link = invoiceLinks[id];
+            if(!link) return tg.showAlert("Ошибка: бот не создал ссылку. Напиши /start в чат.");
+            tg.openInvoice(link, (status) => {
+                if(status === 'paid') tg.showAlert("✅ Оплата успешна! Проверь чат с ботом.");
+                else if(status === 'cancelled') tg.showAlert("❌ Оплата отменена.");
+            });
             return;
         }
-        
-        // Обычный игрок — оплата
-        const link = invoiceLinks[id];
-        if(!link) return tg.showAlert("Ошибка: бот не создал ссылку. Напиши /start в чат.");
-        tg.openInvoice(link, (status) => {
-            if(status === 'paid') tg.showAlert("✅ Оплата успешна! Проверь чат с ботом.");
-            else if(status === 'cancelled') tg.showAlert("❌ Оплата отменена.");
-        });
+
+        // АДМИН - анимация на сайте
+        tg.HapticFeedback.impactOccurred('medium');
+        pendingCase = id;
+
+        // Генерируем результат локально
+        const roll = Math.floor(Math.random() * 100) + 1;
+        let prizeEmoji = '💎';
+        let prizeShards = 0, prizeTickets = 0, prizeText = '';
+
+        if (id === 5) {
+            if (roll <= 70) { prizeShards = Math.floor(Math.random()*11)+5; prizeEmoji = '💎'; prizeText = prizeShards + ' осколков'; }
+            else if (roll <= 95) { prizeTickets = 1; prizeEmoji = '🎟'; prizeText = 'Билет'; }
+            else { prizeEmoji = '🧸'; prizeText = 'Подарок 15 ⭐!'; }
+        } else if (id === 10) {
+            if (roll <= 60) { prizeShards = Math.floor(Math.random()*16)+15; prizeEmoji = '💎'; prizeText = prizeShards + ' осколков'; }
+            else if (roll <= 90) { prizeTickets = 2; prizeEmoji = '🎟'; prizeText = '2 Билета'; }
+            else { prizeEmoji = '🎁'; prizeText = 'Подарок 25 ⭐!'; }
+        } else if (id === 25) {
+            if (roll <= 50) { prizeShards = Math.floor(Math.random()*51)+50; prizeEmoji = '💎'; prizeText = prizeShards + ' осколков'; }
+            else if (roll <= 85) { prizeTickets = 5; prizeEmoji = '🎟'; prizeText = '5 Билетов'; }
+            else { prizeEmoji = '🏆'; prizeText = 'Подарок 50 ⭐!'; }
+        } else {
+            prizeEmoji = '🍾'; prizeText = 'МЕГА ПОДАРОК (100 ⭐)!';
+        }
+
+        pendingCase = { id: id, roll: roll, shards: prizeShards, tickets: prizeTickets, emoji: prizeEmoji, text: prizeText };
+
+        // Строим ленту
+        const strip = document.getElementById('caseStrip');
+        strip.innerHTML = '';
+        const pool = ['💎','🎟','🧸','🎁','🏆','🍾','🌹','🚀','💝'];
+        for (let i = 0; i < 50; i++) {
+            const item = document.createElement('div');
+            item.className = 'case-strip-item';
+            item.textContent = pool[Math.floor(Math.random()*pool.length)];
+            strip.appendChild(item);
+        }
+        // На позиции 42 ставим наш приз
+        strip.children[42].textContent = prizeEmoji;
+
+        // Показываем модалку
+        const modal = document.getElementById('caseModal');
+        modal.classList.add('active');
+        document.getElementById('caseResult').textContent = 'Крутим барабан...';
+        const btn = document.getElementById('caseModalBtn');
+        btn.style.display = 'none';
+
+        // Сбрасываем и запускаем анимацию
+        strip.style.transition = 'none';
+        strip.style.transform = 'translateX(0)';
+        setTimeout(() => {
+            strip.style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.15, 1)';
+            const wrapWidth = document.querySelector('.case-strip-wrap').offsetWidth;
+            const targetOffset = 42 * 100 + 50 - wrapWidth / 2;
+            strip.style.transform = `translateX(-${targetOffset}px)`;
+        }, 50);
+
+        // По окончании показываем результат
+        setTimeout(() => {
+            document.getElementById('caseResult').textContent = '🎉 ' + pendingCase.text;
+            btn.style.display = 'block';
+            tg.HapticFeedback.notificationOccurred('success');
+        }, 4100);
+    }
+
+    function claimCase() {
+        if (!pendingCase) return;
+        // Обновляем баланс на экране
+        shards += pendingCase.shards;
+        document.getElementById('my-shards').textContent = shards;
+
+        // Отправляем боту и закрываемся
+        tg.sendData(JSON.stringify({
+            action: "admin_buy",
+            case_id: pendingCase.id,
+            roll: pendingCase.roll
+        }));
+        setTimeout(() => tg.close(), 300);
     }
 
     // АПГРЕЙДЕР
@@ -233,7 +327,7 @@
         const val = parseFloat(document.getElementById('custom-mult-input').value);
         if(!val || val < 1.1) return;
         upgMult = val;
-        const chance = Math.min((1 / val) * 95, 95); 
+        const chance = Math.min((1 / val) * 95, 95);
         document.getElementById('upg-chance').textContent = chance < 0.1 ? '0.01%' : (chance < 1 ? chance.toFixed(2) : Math.floor(chance)) + '%';
         const degrees = (chance / 100) * 360;
         document.getElementById('upg-ring').style.background = `conic-gradient(from 180deg, #ffd700 0deg, #ffd700 ${degrees}deg, #1a1d36 ${degrees}deg)`;
