@@ -6,87 +6,70 @@
 <title>Gift Roulette</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; user-select: none; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
     body { background: #121429; color: #fff; min-height: 100vh; overflow-x: hidden; }
-    
     .app { max-width: 500px; margin: 0 auto; padding: 16px 16px 100px; }
-
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
     .balance { background: #1e213a; padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 6px; }
-    
     .screen { display: none; animation: fadeIn 0.3s ease; }
     .screen.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
     .section-title { font-size: 22px; font-weight: 900; margin-bottom: 15px; }
-    
-    .daily-gift-box { background: #1a1d36; border-radius: 24px; padding: 20px; margin-bottom: 25px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+    .daily-gift-box { background: #1a1d36; border-radius: 24px; padding: 20px; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.05); }
     .daily-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
     .gift-carousel { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
     .gift-carousel::-webkit-scrollbar { display: none; }
     .gift-item { min-width: 80px; height: 100px; background: #232745; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 40px; border: 1px solid rgba(255,255,255,0.05); transition: transform 0.2s; }
-    .gift-item:active { transform: scale(0.95); }
     .gift-item.active { border-color: #5b6ef5; box-shadow: 0 0 20px rgba(91, 110, 245, 0.3); }
-    
-    .open-free-btn { width: 100%; background: #5b6ef5; color: #fff; border: none; padding: 18px; border-radius: 18px; font-size: 17px; font-weight: 800; margin-top: 15px; cursor: pointer; transition: 0.2s; }
+    .open-free-btn { width: 100%; background: #5b6ef5; color: #fff; border: none; padding: 18px; border-radius: 18px; font-size: 17px; font-weight: 800; margin-top: 15px; cursor: pointer; }
     .open-free-btn:active { transform: scale(0.98); }
-
-    .cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .case-card { background: #1a1d36; border-radius: 16px; padding: 15px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: transform 0.15s; }
     .case-card:active { transform: scale(0.95); }
     .case-icon { font-size: 40px; margin-bottom: 10px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
     .case-price { background: #5b6ef5; padding: 4px 8px; border-radius: 8px; font-weight: 800; font-size: 12px; display: inline-block; }
+    .case-card.admin .case-price { background: #00ff88; color: #000; }
 
-    /* --- АПГРЕЙДЕР --- */
+    /* АПГРЕЙДЕР */
     .upg-container { display: flex; flex-direction: column; align-items: center; }
-    
     .upg-wheel { position: relative; width: 260px; height: 260px; border-radius: 50%; background: #1a1d36; margin: 20px 0 30px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); border: 4px solid #232745; }
-    
-    /* Желтая полоса шанса (начинается снизу, от стрелки) */
     .upg-ring { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
-    
     .upg-center { width: 180px; height: 180px; border-radius: 50%; background: #0f1122; display: flex; align-items: center; justify-content: center; font-size: 60px; z-index: 2; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
-    
     .upg-pointer { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #ffd700; z-index: 3; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); }
-    
     .upg-pointer-spin { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; z-index: 1; }
     .upg-pointer-spin::after { content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #ffd700; filter: drop-shadow(0 0 10px rgba(255,215,0,0.8)); }
-    
-    .chance-text { font-size: 22px; font-weight: 900; margin-bottom: 20px; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .chance-text { font-size: 22px; font-weight: 900; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
     .chance-text span { color: #ffd700; font-size: 28px; }
-
     .upg-controls { width: 100%; background: #1a1d36; border-radius: 24px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
-    
     .items-row { display: flex; gap: 10px; margin-bottom: 15px; }
     .item-box { flex: 1; background: #232745; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; border: 1px solid rgba(255,255,255,0.05); }
     .item-box span { font-size: 24px; margin-bottom: 5px; }
     .item-box div { font-size: 12px; color: #888; font-weight: 600; }
-
     .mult-selector { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; scrollbar-width: none; }
     .mult-selector::-webkit-scrollbar { display: none; }
-    .mult-btn { min-width: 55px; background: #232745; border: 1px solid rgba(255,255,255,0.05); padding: 12px 10px; border-radius: 12px; font-weight: 800; color: #aaa; font-size: 14px; transition: 0.2s; }
-    .mult-btn.active { background: #ffd700; border-color: #ffd700; color: #000; box-shadow: 0 0 15px rgba(255,215,0,0.3); }
-    
+    .mult-btn { min-width: 55px; background: #232745; border: 1px solid rgba(255,255,255,0.05); padding: 12px 10px; border-radius: 12px; font-weight: 800; color: #aaa; font-size: 14px; }
+    .mult-btn.active { background: #ffd700; border-color: #ffd700; color: #000; }
+    .custom-mult { display: flex; gap: 8px; margin-bottom: 15px; align-items: center; }
+    .custom-mult label { color: #888; font-weight: 700; font-size: 14px; }
+    .custom-mult input { flex: 1; background: #0f1122; border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; color: #ffd700; font-size: 18px; font-weight: 900; text-align: center; outline: none; }
     .bet-input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: #0f1122; padding: 12px 16px; border-radius: 16px; }
     .bet-input-row span { font-weight: 700; color: #888; }
     .bet-input-row input { background: none; border: none; color: #fff; font-size: 20px; font-weight: 900; text-align: right; width: 100%; outline: none; }
-    
-    .upg-btn { width: 100%; background: #ffd700; color: #000; border: none; padding: 18px; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 10px; }
-    .upg-btn:active { transform: scale(0.98); }
+    .upg-btn { width: 100%; background: #ffd700; color: #000; border: none; padding: 18px; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; }
     .upg-btn:disabled { opacity: 0.5; }
 
-    /* --- РАКЕТКА --- */
+    /* РАКЕТКА */
     .rocket-container { background: #1a1d36; border-radius: 24px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
     canvas { width: 100%; height: 250px; background: #0f1122; border-radius: 16px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.05); }
     .rocket-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .rocket-mult { font-size: 40px; font-weight: 900; font-family: monospace; color: #ffd700; }
-    .rocket-btn { width: 100%; padding: 18px; border: none; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; transition: 0.2s; }
+    .rocket-btn { width: 100%; padding: 18px; border: none; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; }
     .rocket-btn.start { background: #5b6ef5; color: #fff; }
     .rocket-btn.cashout { background: #00ff88; color: #000; animation: pulse 1s infinite; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
 
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #121429; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-around; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); z-index: 100; max-width: 500px; margin: 0 auto; }
-    .nav-btn { background: none; border: none; color: #555; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; transition: 0.2s; }
+    .nav-btn { background: none; border: none; color: #555; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
     .nav-btn.active { color: #fff; }
     .nav-btn .icon { font-size: 24px; }
 </style>
@@ -94,9 +77,7 @@
 <body>
 <div class="app">
     <div class="top-bar">
-        <div style="font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px">
-            <span style="color:#ffd700">Rub</span>UP
-        </div>
+        <div style="font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px"><span style="color:#ffd700">Rub</span>UP</div>
         <div class="balance">💎 <span id="my-shards">0</span></div>
     </div>
 
@@ -130,14 +111,13 @@
                 <div class="upg-center" id="upg-item">🌹</div>
                 <div class="upg-pointer"></div>
             </div>
-            
             <div class="chance-text">Шанс улучшения <span id="upg-chance">50%</span></div>
 
             <div class="upg-controls">
                 <div class="items-row">
                     <div class="item-box"><span>🌹</span><div>Ваш скин</div></div>
                     <div style="display:flex;align-items:center;color:#555">➔</div>
-                    <div class="item-box"><span id="upg-target-item">🧸</span><div>Хочу получить</div></div>
+                    <div class="item-box"><span id="upg-target-item">🧸</div><div>Хочу получить</div></div>
                 </div>
 
                 <div class="mult-selector">
@@ -148,15 +128,17 @@
                     <button class="mult-btn" onclick="setMult(10.0, this)">x10</button>
                 </div>
 
+                <div class="custom-mult">
+                    <label>Свой множитель:</label>
+                    <input type="number" id="custom-mult-input" placeholder="x100" min="1.1" step="0.1" oninput="applyCustomMult()">
+                </div>
+
                 <div class="bet-input-row">
                     <span>Сумма:</span>
                     <input type="number" id="upg-bet" value="10" min="1">
                 </div>
 
-                <button class="upg-btn" id="upg-btn" onclick="doUpgrade()">
-                    <span>Улучшить</span>
-                    <span>🔥</span>
-                </button>
+                <button class="upg-btn" id="upg-btn" onclick="doUpgrade()"><span>Улучшить</span> <span>🔥</span></button>
             </div>
         </div>
     </div>
@@ -189,7 +171,17 @@
     const p = new URLSearchParams(window.location.search);
     let shards = parseInt(p.get('shards') || '0');
     let invoiceLinks = JSON.parse(decodeURIComponent(p.get('links') || '{}'));
+    const IS_ADMIN = p.get('adm') === '1';
     document.getElementById('my-shards').textContent = shards;
+
+    // Если админ - показываем что кейсы бесплатные
+    if (IS_ADMIN) {
+        document.querySelectorAll('.case-price').forEach(el => {
+            el.textContent = 'БЕСПЛАТНО';
+            el.parentElement.classList.add('admin');
+        });
+        document.querySelector('.open-free-btn').textContent = '🎁 Открыть (Админ)';
+    }
 
     function go(tab, btn) {
         document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -200,16 +192,25 @@
     }
 
     function buyCase(id) {
+        tg.HapticFeedback.impactOccurred('medium');
+        
+        // АДМИН — без оплаты
+        if (IS_ADMIN) {
+            tg.sendData(JSON.stringify({action: "admin_buy", case_id: id}));
+            tg.close();
+            return;
+        }
+        
+        // Обычный игрок — оплата
         const link = invoiceLinks[id];
         if(!link) return tg.showAlert("Ошибка: бот не создал ссылку. Напиши /start в чат.");
-        tg.HapticFeedback.impactOccurred('medium');
         tg.openInvoice(link, (status) => {
             if(status === 'paid') tg.showAlert("✅ Оплата успешна! Проверь чат с ботом.");
             else if(status === 'cancelled') tg.showAlert("❌ Оплата отменена.");
         });
     }
 
-    // --- АПГРЕЙДЕР (ИСПРАВЛЕНА ЛОГИКА) ---
+    // АПГРЕЙДЕР
     let upgMult = 2.0;
     let isUpgrading = false;
     const targetItems = ['🧸', '🚀', '💝', '🍾', '🏆'];
@@ -217,17 +218,26 @@
     function setMult(m, btn) {
         if(isUpgrading) return;
         upgMult = m;
-        const chance = (1 / m) * 95; 
+        document.getElementById('custom-mult-input').value = '';
+        const chance = (1 / m) * 95;
         document.getElementById('upg-chance').textContent = Math.floor(chance) + '%';
-        
-        // Рисуем желтую полосу от 180 градусов (снизу, где стрелка)
-        const ring = document.getElementById('upg-ring');
         const degrees = (chance / 100) * 360;
-        ring.style.background = `conic-gradient(from 180deg, #ffd700 0deg, #ffd700 ${degrees}deg, #1a1d36 ${degrees}deg)`;
-        
+        document.getElementById('upg-ring').style.background = `conic-gradient(from 180deg, #ffd700 0deg, #ffd700 ${degrees}deg, #1a1d36 ${degrees}deg)`;
         document.querySelectorAll('.mult-btn').forEach(b=>b.classList.remove('active'));
-        btn.classList.add('active');
+        if(btn) btn.classList.add('active');
         tg.HapticFeedback.selectionChanged();
+    }
+
+    function applyCustomMult() {
+        if(isUpgrading) return;
+        const val = parseFloat(document.getElementById('custom-mult-input').value);
+        if(!val || val < 1.1) return;
+        upgMult = val;
+        const chance = Math.min((1 / val) * 95, 95); 
+        document.getElementById('upg-chance').textContent = chance < 0.1 ? '0.01%' : (chance < 1 ? chance.toFixed(2) : Math.floor(chance)) + '%';
+        const degrees = (chance / 100) * 360;
+        document.getElementById('upg-ring').style.background = `conic-gradient(from 180deg, #ffd700 0deg, #ffd700 ${degrees}deg, #1a1d36 ${degrees}deg)`;
+        document.querySelectorAll('.mult-btn').forEach(b=>b.classList.remove('active'));
     }
 
     setMult(2.0, document.querySelectorAll('.mult-btn')[1]);
@@ -242,8 +252,8 @@
         shards -= bet;
         document.getElementById('my-shards').textContent = shards;
         
-        const chance = (1 / upgMult) * 95;
-        const degrees = (chance / 100) * 360; // Сколько градусов занимает желтая зона
+        const chance = Math.min((1 / upgMult) * 95, 95);
+        const degrees = (chance / 100) * 360;
         const win = Math.random() * 100 <= chance;
         
         const newItem = targetItems[Math.floor(Math.random() * targetItems.length)];
@@ -254,15 +264,9 @@
         spinEl.style.transform = 'rotate(0deg)';
         
         let targetAngle = 0;
-        if (win) {
-            // Если выигрыш - стрелка падает СТРОГО в желтую зону (от 0 до degrees)
-            targetAngle = Math.random() * degrees;
-        } else {
-            // Если проигрыш - стрелка падает в серую зону (от degrees до 360)
-            targetAngle = degrees + (Math.random() * (360 - degrees));
-        }
+        if (win) targetAngle = Math.random() * degrees;
+        else targetAngle = degrees + (Math.random() * (360 - degrees));
         
-        // 5 полных оборотов + нужный угол
         const totalRotation = (360 * 5) + targetAngle;
 
         setTimeout(() => {
@@ -278,11 +282,12 @@
             document.getElementById('upg-btn').disabled = false;
             
             if(win) {
-                shards += Math.floor(bet * upgMult);
+                const reward = Math.floor(bet * upgMult);
+                shards += reward;
                 document.getElementById('my-shards').textContent = shards;
                 tg.HapticFeedback.notificationOccurred('success');
                 document.getElementById('upg-item').textContent = newItem;
-                tg.showAlert(`🔥 УСПЕХ! Ты получил ${Math.floor(bet * upgMult)} 💎`);
+                tg.showAlert(`🔥 УСПЕХ! Ты получил ${reward} 💎`);
             } else {
                 tg.HapticFeedback.notificationOccurred('error');
                 tg.showAlert("💀 ПРОВАЛ! Ты потерял осколки.");
@@ -292,22 +297,16 @@
                 spinEl.style.transition = 'none';
                 spinEl.style.transform = 'rotate(0deg)';
             }, 1000);
-
         }, 4100);
     }
 
-    // --- РАКЕТКА ---
+    // РАКЕТКА
     const canvas = document.getElementById('crashCanvas');
     const ctx = canvas.getContext('2d');
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
 
-    let isFlying = false;
-    let rocketMult = 1.0;
-    let crashPoint = 0;
-    let rocketTimer;
-    let currentBet = 0;
-    let rocketPoints = [];
+    let isFlying = false, rocketMult = 1.0, crashPoint = 0, rocketTimer, currentBet = 0, rocketPoints = [];
 
     function drawGraph(mult) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -357,7 +356,6 @@
                 time += 0.1;
                 rocketMult = Math.pow(1.07, time);
                 document.getElementById('rocket-mult').textContent = 'x' + rocketMult.toFixed(2);
-                
                 let x = Math.min(time / 20, 0.95);
                 let y = Math.min((rocketMult - 1) / 5, 0.95);
                 rocketPoints.push({x:x, y:y});
