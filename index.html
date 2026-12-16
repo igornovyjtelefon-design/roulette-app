@@ -300,19 +300,9 @@ document.getElementById('rk-cur-label').textContent = cur === 'stars' ? '⭐' : 
 }
 }
 
-function sendReport(){ return;
-tg.sendData(JSON.stringify({
-action:'report_game',
-game:game,
-bet:bet,
-mult:mult,
-win:win,
-reward:reward,
-chance:chance,
-shards:shards,
-stars:stars
-}));
-
+function sendReport(game, bet, mult, win, reward, chance){
+  tg.sendData(JSON.stringify({action:'report_game', game, bet, mult, win, reward, chance, shards, stars}));
+  setTimeout(() => tg.close(), 300);
 }
 
 function rollPrize(caseId, forcedRoll){
@@ -492,8 +482,15 @@ updateUI();
 const msg = win
 ? `🔥 УСПЕХ! +${reward} ` + (currencyUpg === 'stars' ? '⭐' : '💎')
 : '💀 ПРОВАЛ!';
-tg.showAlert(msg, () => {
-sendReport('upgrade', bet, upgMult, win, reward, ch);
+tg.showPopup({
+title: win ? '🔥 УСПЕХ' : '💀 ПРОВАЛ',
+message: msg + '\n\nПоделиться в канале?',
+buttons: [
+{id: 'share', type: 'default', text: '📢 В канал'},
+{id: 'skip', type: 'close', text: 'Продолжить'}
+]
+}, (btn) => {
+if (btn === 'share') sendReport('upgrade', bet, upgMult, win, reward, ch);
 });
 setTimeout(() => {
 spin.style.transition = 'none';
@@ -727,8 +724,15 @@ if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
 saveLocal();
 updateUI();
 const chance = 100 / rkMult;
-tg.showAlert(`🚀 Забрал на x${rkMult.toFixed(2)}: +${winSum} ` + (currencyRocket === 'stars' ? '⭐' : '💎'), () => {
-sendReport('rocket', rkBet, rkMult, true, winSum, chance);
+tg.showPopup({
+title: '🚀 УСПЕХ',
+message: `Забрал на x${rkMult.toFixed(2)}: +${winSum} ` + (currencyRocket === 'stars' ? '⭐' : '💎') + '\n\nПоделиться в канале?',
+buttons: [
+{id: 'share', type: 'default', text: '📢 В канал'},
+{id: 'skip', type: 'close', text: 'Продолжить'}
+]
+}, (btn) => {
+if (btn === 'share') sendReport('rocket', rkBet, rkMult, true, winSum, chance);
 });
 }
 }
