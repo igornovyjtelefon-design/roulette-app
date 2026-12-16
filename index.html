@@ -91,7 +91,7 @@ body{background:#0f1122;color:#fff;min-height:100vh;overflow-x:hidden}
 .strip-item{min-width:84px;height:80px;margin:0 4px;background:#23284c;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:34px;border:1px solid rgba(255,255,255,.08)}
 .modal-result{font-size:21px;font-weight:900;color:#ffd700;text-align:center;margin-bottom:16px}
 .modal-btn{background:#6366f1;color:#fff;border:none;padding:14px 34px;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer}
-</style>
+.win-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:999;animation:fadeIn .25s}.win-overlay-inner{text-align:center;padding:30px;max-width:90vw}.win-overlay-text{font-size:44px;font-weight:900;letter-spacing:-1px;line-height:1.15;text-shadow:0 0 30px currentColor;white-space:pre-line;animation:pulseWin .5s ease infinite alternate}.win-overlay-text.win{color:#ffd700}.win-overlay-text.lose{color:#ff3b3b}@keyframes pulseWin{from{transform:scale(1)}to{transform:scale(1.06)}}</style>
 </head>
 <body>
 <div class="app">
@@ -194,6 +194,7 @@ body{background:#0f1122;color:#fff;min-height:100vh;overflow-x:hidden}
 </div>
 </div>
 
+<div id="winOverlay" class="win-overlay" style="display:none"><div class="win-overlay-inner"><div class="win-overlay-text" id="winOverlayText"></div></div></div>
 <div class="nav">
 <button class="nav-btn active" onclick="go('cases',this)"><span class="icon">📦</span>Кейсы</button>
 <button class="nav-btn" onclick="go('upg',this)"><span class="icon">📈</span>Апгрейд</button>
@@ -301,8 +302,17 @@ document.getElementById('rk-cur-label').textContent = cur === 'stars' ? '⭐' : 
 }
 
 function sendReport(game, bet, mult, win, reward, chance){
-  tg.sendData(JSON.stringify({action:'report_game', game, bet, mult, win, reward, chance, shards, stars}));
-  setTimeout(() => tg.close(), 300);
+  if (win && mult >= 10) {
+    tg.sendData(JSON.stringify({action:'report_game', game, bet, mult, win, reward, chance, shards, stars}));
+  }
+}
+function showResultOverlay(win, text){
+  const ov = document.getElementById('winOverlay');
+  const tx = document.getElementById('winOverlayText');
+  tx.className = 'win-overlay-text ' + (win ? 'win' : 'lose');
+  tx.textContent = text;
+  ov.style.display = 'flex';
+  setTimeout(() => { ov.style.display = 'none'; }, 2400);
 }
 
 function rollPrize(caseId, forcedRoll){
@@ -482,16 +492,12 @@ updateUI();
 const msg = win
 ? `🔥 УСПЕХ! +${reward} ` + (currencyUpg === 'stars' ? '⭐' : '💎')
 : '💀 ПРОВАЛ!';
-tg.showPopup({
-title: win ? '🔥 УСПЕХ' : '💀 ПРОВАЛ',
-message: msg + '\n\nПоделиться в канале?',
-buttons: [
-{id: 'share', type: 'default', text: '📢 В канал'},
-{id: 'skip', type: 'close', text: 'Продолжить'}
-]
-}, (btn) => {
-if (btn === 'share') sendReport('upgrade', bet, upgMult, win, reward, ch);
-});
+if (win) {
+  showResultOverlay(true, `🔥 ПОБЕДА!\n+${reward} ${currencyUpg === 'stars' ? '⭐' : '💎'}`);
+  if (upgMult >= 10) setTimeout(() => sendReport('upgrade', bet, upgMult, true, reward, ch), 2500);
+} else {
+  showResultOverlay(false, '💀 ПРОВАЛ');
+}
 setTimeout(() => {
 spin.style.transition = 'none';
 spin.style.transform = 'rotate(0deg)';
@@ -664,11 +670,10 @@ btn.textContent = '🚀 Запустить ракету';
 btn.className = 'rocket-btn start';
 document.getElementById('rk-bet').disabled = false;
 if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+showResultOverlay(false, '💥 КРАШ!');
 saveLocal();
 updateUI();
-setTimeout(() => {
-sendReport('rocket', rkBet, rkMult, false, 0, 100 / rkMult);
-}, 2000);
+
 return;
 }
 rkRaf = requestAnimationFrame(rocketTick);
@@ -724,16 +729,8 @@ if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
 saveLocal();
 updateUI();
 const chance = 100 / rkMult;
-tg.showPopup({
-title: '🚀 УСПЕХ',
-message: `Забрал на x${rkMult.toFixed(2)}: +${winSum} ` + (currencyRocket === 'stars' ? '⭐' : '💎') + '\n\nПоделиться в канале?',
-buttons: [
-{id: 'share', type: 'default', text: '📢 В канал'},
-{id: 'skip', type: 'close', text: 'Продолжить'}
-]
-}, (btn) => {
-if (btn === 'share') sendReport('rocket', rkBet, rkMult, true, winSum, chance);
-});
+showResultOverlay(true, `🚀 x${rkMult.toFixed(2)}\n+${winSum} ${currencyRocket === 'stars' ? '⭐' : '💎'}`);
+if (rkMult >= 10) setTimeout(() => sendReport('rocket', rkBet, rkMult, true, winSum, chance), 2500);
 }
 }
 
