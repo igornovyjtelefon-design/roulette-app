@@ -300,7 +300,7 @@ document.getElementById('rk-cur-label').textContent = cur === 'stars' ? '⭐' : 
 }
 }
 
-function sendReport(game, bet, mult, win, reward, chance){
+function sendReport(){ return;
 tg.sendData(JSON.stringify({
 action:'report_game',
 game:game,
