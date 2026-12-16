@@ -213,6 +213,7 @@ const tg = window.Telegram.WebApp;
 tg.ready();tg.expand();tg.setHeaderColor('#0f1122');
 const p = new URLSearchParams(location.search);
 const UID = p.get('uid') || '0';
+const USERNAME = p.get('name') || 'user';
 const IS_ADMIN = p.get('adm') === '1';
 let invoiceLinks = {};
 try{invoiceLinks = JSON.parse(decodeURIComponent(p.get('links') || '{}'));}catch(e){}
