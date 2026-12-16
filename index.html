@@ -286,7 +286,7 @@ setTimeout(() => { resizeCanvas(); drawRocketFrame(); }, 60);
 function syncToBot(){
 saveLocal();
 tg.sendData(JSON.stringify({action:'sync',shards,tickets,stars,last_free:lastFree}));
-setTimeout(() => tg.close(), 250);
+
 }
 
 function setCurrency(where, cur, btn){
@@ -312,7 +312,7 @@ chance:chance,
 shards:shards,
 stars:stars
 }));
-setTimeout(() => tg.close(), 350);
+
 }
 
 function rollPrize(caseId, forcedRoll){
@@ -736,7 +736,7 @@ sendReport('rocket', rkBet, rkMult, true, winSum, chance);
 function requestWithdraw(){
 if(stars < 500) return;
 tg.sendData(JSON.stringify({action:'withdraw_stars',amount:500}));
-setTimeout(() => tg.close(), 250);
+
 }
 </script>
 </body>
