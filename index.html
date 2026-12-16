@@ -312,7 +312,10 @@ function showResultOverlay(win, text){
   tx.className = 'win-overlay-text ' + (win ? 'win' : 'lose');
   tx.textContent = text;
   ov.style.display = 'flex';
-  setTimeout(() => { ov.style.display = 'none'; }, 2400);
+  if (ov._timer) clearTimeout(ov._timer);
+  const hide = () => { ov.style.display = 'none'; if (ov._timer) clearTimeout(ov._timer); };
+  ov._timer = setTimeout(hide, 900);
+  ov.onclick = hide;
 }
 
 function rollPrize(caseId, forcedRoll){
@@ -494,7 +497,7 @@ const msg = win
 : '💀 ПРОВАЛ!';
 if (win) {
   showResultOverlay(true, `🔥 ПОБЕДА!\n+${reward} ${currencyUpg === 'stars' ? '⭐' : '💎'}`);
-  if (upgMult >= 10) setTimeout(() => sendReport('upgrade', bet, upgMult, true, reward, ch), 2500);
+  if (upgMult >= 10) setTimeout(() => sendReport('upgrade', bet, upgMult, true, reward, ch), 1200);
 } else {
   showResultOverlay(false, '💀 ПРОВАЛ');
 }
@@ -730,7 +733,7 @@ saveLocal();
 updateUI();
 const chance = 100 / rkMult;
 showResultOverlay(true, `🚀 x${rkMult.toFixed(2)}\n+${winSum} ${currencyRocket === 'stars' ? '⭐' : '💎'}`);
-if (rkMult >= 10) setTimeout(() => sendReport('rocket', rkBet, rkMult, true, winSum, chance), 2500);
+if (rkMult >= 10) setTimeout(() => sendReport('rocket', rkBet, rkMult, true, winSum, chance), 1200);
 }
 }
 
