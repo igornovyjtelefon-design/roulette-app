@@ -1,3 +1,8 @@
 bot.py
 roulette_bot.db
 *.db
+bot.py
+bot.py.bak
+bot.log
+*.db
+*.db-*
