@@ -286,6 +286,7 @@ setTimeout(() => { resizeCanvas(); drawRocketFrame(); }, 60);
 }
 
 function syncToBot(){
+  tg.showAlert('SEND sync: shards=' + shards + ' stars=' + stars);
 saveLocal();
 tg.sendData(JSON.stringify({action:'sync',shards,tickets,stars,last_free:lastFree}));
 
