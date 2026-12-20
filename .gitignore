@@ -1,8 +1,10 @@
 bot.py
+bot.py.bak
+tgbot.sh
+proxy.py
 roulette_bot.db
 *.db
-bot.py
-bot.py.bak
-bot.log
-*.db
 *.db-*
+*.log
+*.tar.gz
+yse
